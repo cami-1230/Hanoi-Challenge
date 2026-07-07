@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hanoi Challenge | Torres de Hanoi</title>
+<meta name="description" content="Plataforma interactiva para poner a prueba tu lógica con las Torres de Hanoi.">
+
+<style>
+  /* =========================================================
+     VARIABLES GLOBALES
+  ========================================================= */
+  :root{
+    --bg:            #ffffff;
+    --bg-soft:       #f6f7f9;
+    --bg-soft-2:     #eef0f3;
+    --ink:           #171a21;
+    --ink-soft:      #5b616e;
+    --line:          #e4e6eb;
+
+    --red:     #ef4444;
+    --orange:  #f97316;
+    --yellow:  #eab308;
+    --green:   #22c55e;
+    --blue:    #3b82f6;
+    --indigo:  #6366f1;
+    --violet:  #a855f7;
+
+    --gradient-rainbow: linear-gradient(90deg, var(--red), var(--orange), var(--yellow), var(--green), var(--blue), var(--indigo), var(--violet));
+    --gradient-brand:   linear-gradient(135deg, var(--blue), var(--violet));
+
+    --radius-lg: 22px;
+    --radius-md: 14px;
+    --radius-sm: 8px;
+
+    --shadow-sm: 0 2px 10px rgba(23,26,33,.06);
+    --shadow-md: 0 10px 30px rgba(23,26,33,.08);
+    --shadow-lg: 0 20px 50px rgba(23,26,33,.12);
+
+    --font-display: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+
+    --container: 1180px;
+    --nav-h: 76px;
+  }
+
+  *,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+  body{
+    font-family:var(--font-body);
+    color:var(--ink);
+    background:var(--bg);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  img,svg{ display:block; max-width:100%; }
+  a{ text-decoration:none; color:inherit; }
+  ul{ list-style:none; }
+  button{ font-family:inherit; cursor:pointer; border:none; background:none; }
+  input,textarea,select{ font-family:inherit; }
+  section{ scroll-margin-top:var(--nav-h); }
+  .container{ max-width:var(--container); margin:0 auto; padding:0 24px; }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:.78rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--indigo); margin-bottom:14px;
+  }
+  .eyebrow::before{ content:""; width:22px; height:2px; background:var(--gradient-rainbow); border-radius:2px; }
+  h1,h2,h3{ font-family:var(--font-display); font-weight:800; letter-spacing:-.02em; color:var(--ink); }
+  .section-title{ font-size:clamp(1.7rem,3vw,2.5rem); margin-bottom:14px; }
+  .section-lead{ color:var(--ink-soft); font-size:1.05rem; max-width:620px; }
+  .section-head{ margin-bottom:48px; }
+  .section-pad{ padding:100px 0; }
+  .bg-soft{ background:var(--bg-soft); }
+
+  /* Reveal on scroll */
+  .reveal{ opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .7s ease; }
+  .reveal.is-visible{ opacity:1; transform:translateY(0); }
+
+  /* Buttons */
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    padding:15px 30px; border-radius:100px; font-weight:700; font-size:.96rem;
+    transition:transform .25s ease, box-shadow .25s ease, background .25s ease;
+    white-space:nowrap;
+  }
+  .btn-primary{ background:var(--gradient-brand); color:#fff; box-shadow:0 10px 24px rgba(99,102,241,.35); }
+  .btn-primary:hover{ transform:translateY(-3px); box-shadow:0 16px 32px rgba(99,102,241,.42); }
+  .btn-ghost{ background:var(--bg-soft-2); color:var(--ink); }
+  .btn-ghost:hover{ background:var(--line); transform:translateY(-2px); }
+  .btn-outline{ border:2px solid var(--line); color:var(--ink); }
+  .btn-outline:hover{ border-color:var(--indigo); color:var(--indigo); }
+  .btn-sm{ padding:10px 20px; font-size:.85rem; }
+  .btn:disabled{ opacity:.45; cursor:not-allowed; transform:none !important; box-shadow:none !important; }
+
+  /* =========================================================
+     NAV
+  ========================================================= */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:1000;
+    height:var(--nav-h);
+    background:rgba(255,255,255,.78);
+    backdrop-filter:blur(14px) saturate(160%);
+    -webkit-backdrop-filter:blur(14px) saturate(160%);
+    border-bottom:1px solid var(--line);
+    transition:box-shadow .3s ease;
+  }
+  header.scrolled{ box-shadow:var(--shadow-sm); }
+  .nav-inner{
+    max-width:var(--container); margin:0 auto; padding:0 24px; height:100%;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .brand{ display:flex; align-items:center; gap:10px; font-family:var(--font-display); font-weight:800; font-size:1.2rem; }
+  .brand-mark{ width:34px; height:34px; border-radius:10px; background:#171a21; display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow-sm); }
+  .brand-mark svg{ width:18px; height:18px; }
+
+  .nav-links{ display:flex; align-items:center; gap:6px; }
+  .nav-links a{
+    padding:9px 14px; border-radius:100px; font-size:.92rem; font-weight:600; color:var(--ink-soft);
+    transition:background .2s ease, color .2s ease;
+  }
+  .nav-links a:hover{ background:var(--bg-soft-2); color:var(--ink); }
+  .nav-cta{ display:flex; align-items:center; gap:10px; }
+
+  .burger{ display:none; width:40px; height:40px; border-radius:10px; align-items:center; justify-content:center; background:var(--bg-soft-2); }
+  .burger span, .burger span::before, .burger span::after{
+    content:""; display:block; width:18px; height:2px; background:var(--ink); border-radius:2px; position:relative; transition:.25s ease;
+  }
+  .burger span::before{ position:absolute; top:-6px; }
+  .burger span::after{ position:absolute; top:6px; }
+  .burger.active span{ background:transparent; }
+  .burger.active span::before{ top:0; transform:rotate(45deg); }
+  .burger.active span::after{ top:0; transform:rotate(-45deg); }
+
+  .mobile-panel{
+    position:fixed; top:var(--nav-h); left:0; right:0; background:#fff; border-bottom:1px solid var(--line);
+    box-shadow:var(--shadow-md); padding:14px 24px 24px; display:flex; flex-direction:column; gap:4px;
+    transform:translateY(-120%); transition:transform .35s ease; z-index:999;
+  }
+  .mobile-panel.open{ transform:translateY(0); }
+  .mobile-panel a{ padding:12px 8px; border-radius:10px; font-weight:600; }
+  .mobile-panel a:hover{ background:var(--bg-soft); }
+
+  /* =========================================================
+     HERO
+  ========================================================= */
+  .hero{
+    padding:calc(var(--nav-h) + 70px) 0 90px;
+    display:grid; grid-template-columns:1.05fr .95fr; gap:50px; align-items:center;
+  }
+  .hero h1{ font-size:clamp(2.4rem,5vw,3.6rem); line-height:1.05; margin-bottom:20px; }
+  .hero h1 span{ color:var(--ink); }
+  .hero p{ color:var(--ink-soft); font-size:1.12rem; max-width:480px; margin-bottom:32px; }
+  .hero-actions{ display:flex; gap:14px; flex-wrap:wrap; }
+  .hero-tags{ display:flex; gap:10px; margin-top:34px; flex-wrap:wrap; }
+  .tag{ font-size:.78rem; font-weight:700; color:var(--ink-soft); background:var(--bg-soft-2); padding:7px 13px; border-radius:100px; }
+
+  /* hero towers visual */
+  .hero-visual{ position:relative; display:flex; justify-content:center; }
+  .towers-card{
+    width:100%; max-width:440px; background:linear-gradient(180deg,#fff,#fbfbfd);
+    border:1px solid var(--line); border-radius:var(--radius-lg); box-shadow:var(--shadow-lg);
+    padding:32px 26px 26px; position:relative; overflow:hidden;
+  }
+  .towers-card::before{
+    content:""; position:absolute; inset:0; background:var(--gradient-rainbow); opacity:.06;
+  }
+  .towers-stage{ display:flex; justify-content:space-around; align-items:flex-end; height:220px; position:relative; z-index:1; }
+  .tower-base{ position:relative; display:flex; flex-direction:column-reverse; align-items:center; width:30%; height:100%; justify-content:flex-start; }
+  .tower-rod{ position:absolute; bottom:14px; width:6px; height:170px; background:#d7dae1; border-radius:6px; }
+  .tower-plate{ position:absolute; bottom:8px; width:100%; height:10px; background:#d7dae1; border-radius:6px; }
+  .disc{
+    height:20px; border-radius:100px; margin-bottom:4px; position:relative; z-index:2;
+    box-shadow:0 3px 8px rgba(0,0,0,.15);
+    animation:disc-float 3.4s ease-in-out infinite;
+  }
+  .disc:nth-child(odd){ animation-delay:.2s; }
+  @keyframes disc-float{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-3px);} }
+  .hero-caption{ text-align:center; font-size:.85rem; color:var(--ink-soft); margin-top:18px; font-weight:600; position:relative; z-index:1; }
+
+  /* =========================================================
+     QUE SON
+  ========================================================= */
+  .about-grid{ display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center; }
+  .about-list{ display:flex; flex-direction:column; gap:22px; margin-top:26px; }
+  .about-item{ display:flex; gap:16px; }
+  .about-item .dot{ flex:none; width:38px; height:38px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-weight:800; color:#fff; font-size:.85rem; }
+  .about-item h3{ font-size:1.02rem; margin-bottom:4px; }
+  .about-item p{ color:var(--ink-soft); font-size:.95rem; }
+
+  .about-visual{
+    background:var(--bg-soft); border-radius:var(--radius-lg); padding:34px; border:1px solid var(--line);
+  }
+  .mini-stack{ display:flex; flex-direction:column; align-items:center; gap:0; }
+  .mini-disc{ height:26px; border-radius:100px; margin-bottom:6px; box-shadow:var(--shadow-sm); }
+
+  /* =========================================================
+     BENEFICIOS
+  ========================================================= */
+  .cards-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:22px; }
+  .benefit-card{
+    background:#fff; border:1px solid var(--line); border-radius:var(--radius-lg); padding:30px 24px;
+    box-shadow:var(--shadow-sm); transition:transform .3s ease, box-shadow .3s ease;
+  }
+  .benefit-card:hover{ transform:translateY(-6px); box-shadow:var(--shadow-md); }
+  .icon-badge{
+    width:52px; height:52px; border-radius:14px; display:flex; align-items:center; justify-content:center; margin-bottom:18px;
+  }
+  .icon-badge svg{ width:24px; height:24px; stroke:#fff; }
+  .benefit-card h3{ font-size:1.05rem; margin-bottom:8px; }
+  .benefit-card p{ color:var(--ink-soft); font-size:.92rem; }
+
+  /* =========================================================
+     DASHBOARD
+  ========================================================= */
+  .stats-grid{ display:grid; grid-template-columns:repeat(5,1fr); gap:18px; margin-bottom:48px; }
+  .stat-card{
+    background:#fff; border:1px solid var(--line); border-radius:var(--radius-md); padding:24px 20px;
+    box-shadow:var(--shadow-sm); position:relative; overflow:hidden;
+  }
+  .stat-card .bar{ position:absolute; top:0; left:0; width:100%; height:4px; }
+  .stat-card .value{ font-family:var(--font-display); font-size:1.7rem; font-weight:800; margin-bottom:4px; }
+  .stat-card .label{ font-size:.82rem; color:var(--ink-soft); font-weight:600; }
+
+  .chart-panel{
+    background:#fff; border:1px solid var(--line); border-radius:var(--radius-lg); padding:32px; box-shadow:var(--shadow-sm);
+    display:grid; grid-template-columns:1.4fr .9fr; gap:40px; align-items:end;
+  }
+  .chart-panel h3{ font-size:1.05rem; margin-bottom:26px; grid-column:1/-1; }
+  .bars{ display:flex; align-items:flex-end; gap:18px; height:220px; }
+  .bar-col{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; gap:10px; }
+  .bar-fill{ width:100%; border-radius:8px 8px 4px 4px; transition:height 1s cubic-bezier(.2,.9,.3,1); box-shadow:0 6px 14px rgba(0,0,0,.08); }
+  .bar-col span{ font-size:.78rem; font-weight:700; color:var(--ink-soft); }
+  .legend-list{ display:flex; flex-direction:column; gap:14px; }
+  .legend-row{ display:flex; align-items:center; gap:10px; font-size:.88rem; color:var(--ink-soft); }
+  .legend-dot{ width:12px; height:12px; border-radius:4px; flex:none; }
+  .legend-row b{ color:var(--ink); margin-left:auto; }
+
+  /* =========================================================
+     SIMULACION
+  ========================================================= */
+  .game-panel{
+    background:linear-gradient(180deg,#fff,#fbfbfd); border:1px solid var(--line); border-radius:var(--radius-lg);
+    padding:36px; box-shadow:var(--shadow-md);
+  }
+  .game-toolbar{ display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between; margin-bottom:30px; }
+  .toolbar-group{ display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  .field{ display:flex; flex-direction:column; gap:6px; }
+  .field label{ font-size:.76rem; font-weight:700; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.06em; }
+  .field select{
+    padding:10px 14px; border-radius:10px; border:1px solid var(--line); background:var(--bg-soft); font-weight:700; color:var(--ink);
+  }
+  .game-metrics{ display:flex; gap:14px; flex-wrap:wrap; }
+  .metric-pill{
+    background:var(--bg-soft-2); border-radius:100px; padding:9px 18px; font-size:.85rem; font-weight:700; color:var(--ink);
+    display:flex; gap:6px; align-items:center;
+  }
+  .metric-pill em{ font-style:normal; color:var(--indigo); }
+
+  .game-stage{
+    display:flex; justify-content:space-around; align-items:flex-end; height:280px; background:var(--bg-soft);
+    border-radius:var(--radius-md); border:1px solid var(--line); padding:24px 24px 30px; position:relative;
+  }
+  .game-tower{ flex:1; height:100%; display:flex; flex-direction:column-reverse; align-items:center; position:relative; cursor:pointer; }
+  .game-tower .rod{ position:absolute; bottom:16px; width:8px; height:200px; background:#d7dae1; border-radius:8px; }
+  .game-tower .plate{ position:absolute; bottom:8px; width:88%; height:12px; background:#d7dae1; border-radius:8px; }
+  .game-tower .label{ position:absolute; bottom:-26px; font-size:.78rem; font-weight:700; color:var(--ink-soft); }
+  .game-tower.selected .rod{ background:var(--indigo); }
+  .game-disc{
+    height:24px; border-radius:100px; margin-bottom:5px; position:relative; z-index:2; box-shadow:0 4px 10px rgba(0,0,0,.15);
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .game-disc.picked{ transform:translateY(-14px); box-shadow:0 10px 18px rgba(0,0,0,.25); }
+
+  .game-actions{ display:flex; gap:12px; flex-wrap:wrap; margin-top:26px; }
+
+  /* =========================================================
+     HISTORIAL
+  ========================================================= */
+  .table-wrap{ background:#fff; border:1px solid var(--line); border-radius:var(--radius-lg); overflow:hidden; box-shadow:var(--shadow-sm); }
+  table{ width:100%; border-collapse:collapse; min-width:640px; }
+  thead th{
+    text-align:left; padding:16px 20px; font-size:.76rem; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-soft);
+    background:var(--bg-soft); border-bottom:1px solid var(--line);
+  }
+  tbody td{ padding:16px 20px; font-size:.92rem; border-bottom:1px solid var(--line); }
+  tbody tr:last-child td{ border-bottom:none; }
+  tbody tr:hover{ background:var(--bg-soft); }
+  .result-badge{ padding:5px 12px; border-radius:100px; font-size:.78rem; font-weight:700; }
+  .result-win{ background:#dcfce7; color:#15803d; }
+  .result-lose{ background:#fee2e2; color:#b91c1c; }
+  .table-scroll{ overflow-x:auto; }
+
+  /* =========================================================
+     AYUDA
+  ========================================================= */
+  .help-grid{ display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-bottom:60px; }
+  .rule-card{
+    background:#fff; border:1px solid var(--line); border-radius:var(--radius-md); padding:22px 24px;
+    display:flex; gap:16px; box-shadow:var(--shadow-sm);
+  }
+  .rule-num{
+    flex:none; width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+    font-weight:800; color:#fff; font-size:.9rem;
+  }
+  .rule-card h3{ font-size:.98rem; margin-bottom:4px; }
+  .rule-card p{ font-size:.88rem; color:var(--ink-soft); }
+
+  .faq-item{ border-bottom:1px solid var(--line); }
+  .faq-q{
+    width:100%; padding:20px 4px; display:flex; justify-content:space-between; align-items:center;
+    font-weight:700; font-size:.98rem; text-align:left;
+  }
+  .faq-q .plus{ font-size:1.3rem; color:var(--indigo); transition:transform .25s ease; flex:none; margin-left:14px; }
+  .faq-item.open .faq-q .plus{ transform:rotate(45deg); }
+  .faq-a{ max-height:0; overflow:hidden; transition:max-height .3s ease; color:var(--ink-soft); font-size:.9rem; }
+  .faq-a p{ padding:0 4px 20px; }
+
+  /* =========================================================
+     SEGURIDAD / CONTACTO (forms)
+  ========================================================= */
+  .split-forms{ display:grid; grid-template-columns:1fr 1fr; gap:50px; }
+  .form-card{ background:#fff; border:1px solid var(--line); border-radius:var(--radius-lg); padding:38px; box-shadow:var(--shadow-md); }
+  .form-card h3{ font-size:1.2rem; margin-bottom:6px; }
+  .form-card > p{ color:var(--ink-soft); font-size:.9rem; margin-bottom:26px; }
+  .form-group{ margin-bottom:18px; }
+  .form-group label{ display:block; font-size:.82rem; font-weight:700; margin-bottom:7px; color:var(--ink); }
+  .form-group input, .form-group textarea{
+    width:100%; padding:13px 15px; border-radius:10px; border:1.5px solid var(--line); background:var(--bg-soft);
+    font-size:.94rem; color:var(--ink); transition:border-color .2s ease, background .2s ease;
+  }
+  .form-group input:focus, .form-group textarea:focus{ outline:none; border-color:var(--indigo); background:#fff; }
+  .form-group textarea{ resize:vertical; min-height:110px; }
+  .error-msg{ font-size:.78rem; color:var(--red); margin-top:6px; min-height:14px; font-weight:600; }
+  .form-row-between{ display:flex; align-items:center; justify-content:space-between; margin-bottom:22px; }
+  .checkbox-row{ display:flex; align-items:center; gap:8px; font-size:.88rem; color:var(--ink-soft); }
+  .checkbox-row input{ width:16px; height:16px; accent-color:var(--indigo); }
+  .link-muted{ font-size:.85rem; color:var(--indigo); font-weight:700; }
+
+  /* =========================================================
+     FOOTER
+  ========================================================= */
+  footer{ background:var(--ink); color:#c7c9d1; padding:60px 0 26px; }
+  .footer-grid{ display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:40px; margin-bottom:44px; }
+  .footer-brand{ display:flex; align-items:center; gap:10px; font-family:var(--font-display); font-weight:800; color:#fff; font-size:1.15rem; margin-bottom:14px; }
+  footer p{ font-size:.88rem; color:#9598a3; max-width:280px; }
+  footer h4{ color:#fff; font-size:.85rem; text-transform:uppercase; letter-spacing:.08em; margin-bottom:16px; }
+  footer ul li{ margin-bottom:10px; }
+  footer ul a{ font-size:.9rem; color:#c7c9d1; transition:color .2s ease; }
+  footer ul a:hover{ color:#fff; }
+  .footer-bottom{ border-top:1px solid rgba(255,255,255,.12); padding-top:22px; font-size:.8rem; color:#8a8d99; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+
+  /* Back to top */
+  #backToTop{
+    position:fixed; right:24px; bottom:24px; width:48px; height:48px; border-radius:50%;
+    background:var(--gradient-brand); color:#fff; display:flex; align-items:center; justify-content:center;
+    box-shadow:var(--shadow-lg); opacity:0; pointer-events:none; transform:translateY(14px);
+    transition:opacity .3s ease, transform .3s ease; z-index:900;
+  }
+  #backToTop.show{ opacity:1; pointer-events:auto; transform:translateY(0); }
+  #backToTop:hover{ filter:brightness(1.08); }
+
+  /* Toasts */
+  #toast-area{ position:fixed; top:calc(var(--nav-h) + 16px); right:20px; z-index:2000; display:flex; flex-direction:column; gap:10px; }
+  .toast{
+    min-width:260px; max-width:340px; background:#fff; border-left:5px solid var(--indigo);
+    border-radius:12px; padding:14px 18px; box-shadow:var(--shadow-lg); font-size:.88rem; font-weight:600;
+    transform:translateX(120%); opacity:0; transition:transform .4s ease, opacity .4s ease;
+    display:flex; align-items:flex-start; gap:10px;
+  }
+  .toast.show{ transform:translateX(0); opacity:1; }
+  .toast.success{ border-color:var(--green); }
+  .toast.error{ border-color:var(--red); }
+  .toast .toast-icon{ flex:none; font-size:1.1rem; }
+  .toast .toast-text b{ display:block; margin-bottom:2px; }
+  .toast .toast-text span{ color:var(--ink-soft); font-weight:500; font-size:.82rem; }
+
+  /* Welcome overlay */
+  #welcome-msg{
+    position:fixed; inset:0; z-index:3000; background:rgba(23,26,33,.55); backdrop-filter:blur(4px);
+    display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .4s ease;
+  }
+  #welcome-msg.show{ opacity:1; pointer-events:auto; }
+  .welcome-card{
+    background:#fff; border-radius:var(--radius-lg); padding:40px 36px; text-align:center; max-width:380px;
+    box-shadow:var(--shadow-lg); transform:scale(.9); transition:transform .4s ease;
+  }
+  #welcome-msg.show .welcome-card{ transform:scale(1); }
+  .welcome-card .icon-badge{ margin:0 auto 18px; }
+  .welcome-card h3{ font-size:1.25rem; margin-bottom:8px; }
+  .welcome-card p{ color:var(--ink-soft); font-size:.92rem; margin-bottom:22px; }
+
+  /* =========================================================
+     RESPONSIVE
+  ========================================================= */
+  @media (max-width:1024px){
+    .cards-grid{ grid-template-columns:repeat(2,1fr); }
+    .stats-grid{ grid-template-columns:repeat(3,1fr); }
+    .about-grid{ grid-template-columns:1fr; }
+    .about-visual{ order:-1; }
+    .split-forms{ grid-template-columns:1fr; }
+    .help-grid{ grid-template-columns:1fr; }
+    .chart-panel{ grid-template-columns:1fr; }
+  }
+
+  @media (max-width:900px){
+    .nav-links{ display:none; }
+    .nav-cta .btn-outline{ display:none; }
+    .burger{ display:flex; }
+    .hero{ grid-template-columns:1fr; text-align:center; padding-top:calc(var(--nav-h) + 40px); }
+    .hero p{ margin-left:auto; margin-right:auto; }
+    .hero-actions{ justify-content:center; }
+    .hero-tags{ justify-content:center; }
+  }
+
+  @media (max-width:768px){
+    .section-pad{ padding:70px 0; }
+    .stats-grid{ grid-template-columns:repeat(2,1fr); }
+    .footer-grid{ grid-template-columns:1fr 1fr; }
+    .game-toolbar{ flex-direction:column; align-items:flex-start; }
+  }
+
+  @media (max-width:480px){
+    .cards-grid{ grid-template-columns:1fr; }
+    .stats-grid{ grid-template-columns:1fr 1fr; }
+    .footer-grid{ grid-template-columns:1fr; }
+    .container{ padding:0 18px; }
+    .game-panel{ padding:22px; }
+    .bars{ gap:10px; }
+    table{ min-width:560px; }
+  }
+
+  @media (max-width:360px){
+    .hero h1{ font-size:2rem; }
+    .btn{ padding:13px 22px; font-size:.88rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- =========================================================
+     HEADER / NAV
+========================================================= -->
+<header id="siteHeader">
+  <div class="nav-inner">
+    <a href="#inicio" class="brand">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="3" y="18" width="18" height="3" rx="1.5" fill="#fff"/>
+          <rect x="6" y="12" width="12" height="3" rx="1.5" fill="#fff" opacity=".85"/>
+          <rect x="9" y="6" width="6" height="3" rx="1.5" fill="#fff" opacity=".7"/>
+        </svg>
+      </span>
+      Hanoi Challenge
+    </a>
+
+    <nav class="nav-links">
+      <a href="#inicio">Inicio</a>
+      <a href="#dashboard">Dashboard</a>
+      <a href="#simulacion">Jugar</a>
+      <a href="#historial">Historial</a>
+      <a href="#ayuda">Ayuda</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+
+    <div class="nav-cta">
+      <a href="#seguridad" class="btn btn-outline btn-sm">Iniciar sesión</a>
+      <a href="#simulacion" class="btn btn-primary btn-sm">Comenzar desafío</a>
+      <button class="burger" id="burgerBtn" aria-label="Abrir menú"><span></span></button>
+    </div>
+  </div>
+
+  <div class="mobile-panel" id="mobilePanel">
+    <a href="#inicio">Inicio</a>
+    <a href="#que-son">¿Qué son?</a>
+    <a href="#beneficios">Beneficios</a>
+    <a href="#dashboard">Dashboard</a>
+    <a href="#simulacion">Jugar</a>
+    <a href="#historial">Historial</a>
+    <a href="#ayuda">Ayuda</a>
+    <a href="#seguridad">Iniciar sesión</a>
+    <a href="#contacto">Contacto</a>
+  </div>
+</header>
+
+<!-- =========================================================
+     1. INICIO
+========================================================= -->
+<section id="inicio" class="hero container">
+  <div class="reveal">
+    <span class="eyebrow">Proyecto ADSO · SENA</span>
+    <h1>Pon a prueba tu lógica con <span>Hanoi Challenge</span></h1>
+    <p>Una plataforma interactiva para aprender, practicar y dominar las Torres de Hanoi mientras entrenas tu pensamiento lógico.</p>
+    <div class="hero-actions">
+      <a href="#simulacion" class="btn btn-primary">Comenzar desafío</a>
+      <a href="#que-son" class="btn btn-ghost">Conocer el juego</a>
+    </div>
+    <div class="hero-tags">
+      <span class="tag">🧠 Lógica</span>
+      <span class="tag">♾️ Recursividad</span>
+      <span class="tag">🎯 Estrategia</span>
+    </div>
+  </div>
+
+  <div class="hero-visual reveal">
+    <div class="towers-card">
+      <div class="towers-stage" id="heroTowers"></div>
+      <p class="hero-caption">Movimiento mínimo con 4 discos: 15 jugadas</p>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     2. QUE SON LAS TORRES DE HANOI
+========================================================= -->
+<section id="que-son" class="section-pad">
+  <div class="container about-grid">
+    <div class="reveal">
+      <span class="eyebrow">El origen del reto</span>
+      <h2 class="section-title">¿Qué son las Torres de Hanoi?</h2>
+      <p class="section-lead">Un rompecabezas matemático centenario que enseña, con tres varillas y varios discos, cómo pensar en pasos.</p>
+
+      <div class="about-list">
+        <div class="about-item">
+          <div class="dot" style="background:var(--red);">1</div>
+          <div>
+            <h3>Qué es</h3>
+            <p>Un rompecabezas clásico compuesto por tres torres y un conjunto de discos de tamaños distintos apilados de mayor a menor.</p>
+          </div>
+        </div>
+        <div class="about-item">
+          <div class="dot" style="background:var(--orange);">2</div>
+          <div>
+            <h3>Cómo funciona</h3>
+            <p>El objetivo es mover toda la pila a otra torre, moviendo un disco a la vez y sin colocar nunca uno grande sobre uno más pequeño.</p>
+          </div>
+        </div>
+        <div class="about-item">
+          <div class="dot" style="background:var(--blue);">3</div>
+          <div>
+            <h3>Qué habilidades desarrolla</h3>
+            <p>Fortalece la planeación, el pensamiento recursivo y la capacidad de anticipar varios movimientos antes de ejecutarlos.</p>
+          </div>
+        </div>
+        <div class="about-item">
+          <div class="dot" style="background:var(--violet);">4</div>
+          <div>
+            <h3>Por qué nació este proyecto</h3>
+            <p>Como evidencia del programa ADSO, para aplicar HTML, CSS y JavaScript en una experiencia interactiva real y medible.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="about-visual reveal">
+      <div class="mini-stack" id="miniStack"></div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     3. BENEFICIOS
+========================================================= -->
+<section id="beneficios" class="section-pad bg-soft">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Lo que entrena tu mente</span>
+      <h2 class="section-title">Beneficios de jugar</h2>
+      <p class="section-lead">Cada partida es una forma distinta de ejercitar la mente.</p>
+    </div>
+
+    <div class="cards-grid">
+      <div class="benefit-card reveal">
+        <div class="icon-badge" style="background:var(--red);">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2a5.5 5.5 0 0 0-5.5 5.5c0 2 1 3.2 2 4.3.7.8 1 1.3 1 2.2v1a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-1c0-.9.3-1.4 1-2.2 1-1.1 2-2.3 2-4.3A5.5 5.5 0 0 0 9.5 2Z"/><path d="M8.5 21h2"/></svg>
+        </div>
+        <h3>Pensamiento lógico</h3>
+        <p>Cada movimiento exige evaluar consecuencias antes de actuar.</p>
+      </div>
+
+      <div class="benefit-card reveal">
+        <div class="icon-badge" style="background:var(--orange);">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>
+        </div>
+        <h3>Resolución de problemas</h3>
+        <p>Aprende a dividir un reto grande en pasos pequeños y manejables.</p>
+      </div>
+
+      <div class="benefit-card reveal">
+        <div class="icon-badge" style="background:var(--green);">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
+        </div>
+        <h3>Concentración</h3>
+        <p>Mantén el foco durante secuencias largas de movimientos.</p>
+      </div>
+
+      <div class="benefit-card reveal">
+        <div class="icon-badge" style="background:var(--indigo);">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
+        </div>
+        <h3>Aprendizaje</h3>
+        <p>Comprende la recursividad practicando en lugar de memorizando.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     4. DASHBOARD
+========================================================= -->
+<section id="dashboard" class="section-pad">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">En números</span>
+      <h2 class="section-title">Dashboard de la comunidad</h2>
+      <p class="section-lead">Estadísticas simuladas del progreso de los jugadores en la plataforma.</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card reveal">
+        <div class="bar" style="background:var(--red);"></div>
+        <div class="value" data-count="4820">0</div>
+        <div class="label">Jugadores registrados</div>
+      </div>
+      <div class="stat-card reveal">
+        <div class="bar" style="background:var(--orange);"></div>
+        <div class="value" data-count="12930">0</div>
+        <div class="label">Partidas completadas</div>
+      </div>
+      <div class="stat-card reveal">
+        <div class="bar" style="background:var(--yellow);"></div>
+        <div class="value" data-count="47" data-suffix="s">0</div>
+        <div class="label">Tiempo promedio</div>
+      </div>
+      <div class="stat-card reveal">
+        <div class="bar" style="background:var(--green);"></div>
+        <div class="value" data-static="6 discos">-</div>
+        <div class="label">Nivel más jugado</div>
+      </div>
+      <div class="stat-card reveal">
+        <div class="bar" style="background:var(--violet);"></div>
+        <div class="value" data-count="198450">0</div>
+        <div class="label">Movimientos realizados</div>
+      </div>
+    </div>
+
+    <div class="chart-panel reveal">
+      <h3>Partidas completadas por nivel de dificultad</h3>
+      <div class="bars" id="barsChart"></div>
+      <div class="legend-list" id="chartLegend"></div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     5. SIMULACION DEL JUEGO
+========================================================= -->
+<section id="simulacion" class="section-pad bg-soft">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Manos a la obra</span>
+      <h2 class="section-title">Simulación del juego</h2>
+      <p class="section-lead">Elige el número de discos, haz clic en una torre para tomar el disco superior y en otra para soltarlo.</p>
+    </div>
+
+    <div class="game-panel reveal">
+      <div class="game-toolbar">
+        <div class="toolbar-group">
+          <div class="field">
+            <label for="discSelect">Número de discos</label>
+            <select id="discSelect">
+              <option value="3">3 discos</option>
+              <option value="4" selected>4 discos</option>
+              <option value="5">5 discos</option>
+              <option value="6">6 discos</option>
+              <option value="7">7 discos</option>
+            </select>
+          </div>
+        </div>
+        <div class="game-metrics">
+          <span class="metric-pill">⏱ <em id="timerDisplay">00:00</em></span>
+          <span class="metric-pill">🔁 Movimientos: <em id="moveCount">0</em></span>
+          <span class="metric-pill">🎯 Mínimo: <em id="minMoves">15</em></span>
+        </div>
+      </div>
+
+      <div class="game-stage" id="gameStage"></div>
+
+      <div class="game-actions">
+        <button class="btn btn-primary" id="btnStart">Iniciar</button>
+        <button class="btn btn-outline" id="btnReset">Reiniciar</button>
+        <button class="btn btn-ghost" id="btnSolve">Mostrar solución</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     6. HISTORIAL
+========================================================= -->
+<section id="historial" class="section-pad">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Partidas anteriores</span>
+      <h2 class="section-title">Historial de jugadores</h2>
+      <p class="section-lead">Un registro simulado de las partidas más recientes de la comunidad.</p>
+    </div>
+
+    <div class="table-wrap reveal">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>Jugador</th><th>Discos</th><th>Movimientos</th><th>Tiempo</th><th>Resultado</th></tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     7. AYUDA
+========================================================= -->
+<section id="ayuda" class="section-pad bg-soft">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Antes de jugar</span>
+      <h2 class="section-title">Centro de ayuda</h2>
+      <p class="section-lead">Reglas, consejos y respuestas a las dudas más comunes.</p>
+    </div>
+
+    <div class="help-grid">
+      <div class="rule-card reveal">
+        <div class="rule-num" style="background:var(--indigo);">1</div>
+        <div><h3>Un disco a la vez</h3><p>Solo puedes mover el disco superior de una torre en cada turno.</p></div>
+      </div>
+      <div class="rule-card reveal">
+        <div class="rule-num" style="background:var(--indigo);">2</div>
+        <div><h3>Nunca uno grande sobre uno pequeño</h3><p>Un disco solo puede colocarse sobre uno de mayor tamaño o en una torre vacía.</p></div>
+      </div>
+      <div class="rule-card reveal">
+        <div class="rule-num" style="background:var(--indigo);">3</div>
+        <div><h3>Objetivo final</h3><p>Traslada toda la pila desde la torre inicial hasta la torre destino.</p></div>
+      </div>
+      <div class="rule-card reveal">
+        <div class="rule-num" style="background:var(--indigo);">4</div>
+        <div><h3>Movimientos mínimos</h3><p>Con n discos, el número mínimo de movimientos es 2ⁿ − 1.</p></div>
+      </div>
+    </div>
+
+    <div class="reveal" style="max-width:760px;">
+      <h3 style="margin-bottom:10px;">Preguntas frecuentes</h3>
+      <div id="faqList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     8. SEGURIDAD  /  9. CONTACTO
+========================================================= -->
+<section id="seguridad" class="section-pad">
+  <div class="container split-forms">
+    <div class="form-card reveal">
+      <h3>Iniciar sesión</h3>
+      <p>Ingresa a tu cuenta para guardar tu progreso.</p>
+      <form id="loginForm" novalidate>
+        <div class="form-group">
+          <label for="loginUser">Usuario</label>
+          <input type="text" id="loginUser" placeholder="tu.usuario">
+          <div class="error-msg" id="err-loginUser"></div>
+        </div>
+        <div class="form-group">
+          <label for="loginPass">Contraseña</label>
+          <input type="password" id="loginPass" placeholder="••••••••">
+          <div class="error-msg" id="err-loginPass"></div>
+        </div>
+        <div class="form-row-between">
+          <label class="checkbox-row"><input type="checkbox" id="rememberMe"> Recordarme</label>
+          <span class="link-muted">¿Olvidaste tu contraseña?</span>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Iniciar sesión</button>
+      </form>
+    </div>
+
+    <div class="form-card reveal" id="contacto">
+      <h3>Contáctanos</h3>
+      <p>¿Tienes dudas o sugerencias? Escríbenos.</p>
+      <form id="contactForm" novalidate>
+        <div class="form-group">
+          <label for="contactName">Nombre</label>
+          <input type="text" id="contactName" placeholder="Tu nombre">
+          <div class="error-msg" id="err-contactName"></div>
+        </div>
+        <div class="form-group">
+          <label for="contactEmail">Correo</label>
+          <input type="email" id="contactEmail" placeholder="tucorreo@ejemplo.com">
+          <div class="error-msg" id="err-contactEmail"></div>
+        </div>
+        <div class="form-group">
+          <label for="contactMsg">Mensaje</label>
+          <textarea id="contactMsg" placeholder="Cuéntanos en qué podemos ayudarte"></textarea>
+          <div class="error-msg" id="err-contactMsg"></div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Enviar</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     FOOTER
+========================================================= -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">
+          <span class="brand-mark" style="width:30px;height:30px;">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="18" width="18" height="3" rx="1.5" fill="#fff"/><rect x="6" y="12" width="12" height="3" rx="1.5" fill="#fff" opacity=".85"/><rect x="9" y="6" width="6" height="3" rx="1.5" fill="#fff" opacity=".7"/></svg>
+          </span>
+          Hanoi Challenge
+        </div>
+        <p>Proyecto de evidencia del programa ADSO — Análisis y Desarrollo de Software, SENA.</p>
+      </div>
+      <div>
+        <h4>Navegación</h4>
+        <ul>
+          <li><a href="#inicio">Inicio</a></li>
+          <li><a href="#beneficios">Beneficios</a></li>
+          <li><a href="#dashboard">Dashboard</a></li>
+          <li><a href="#simulacion">Jugar</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Recursos</h4>
+        <ul>
+          <li><a href="#historial">Historial</a></li>
+          <li><a href="#ayuda">Ayuda</a></li>
+          <li><a href="#seguridad">Iniciar sesión</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contacto</h4>
+        <ul>
+          <li><a href="#contacto">Formulario</a></li>
+          <li><a href="mailto:soporte@hanoichallenge.edu">soporte@hanoichallenge.edu</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Hanoi Challenge. Proyecto académico SENA - ADSO.</span>
+      <span>Hecho con HTML, CSS y JavaScript puro.</span>
+    </div>
+  </div>
+</footer>
+
+<button id="backToTop" aria-label="Volver arriba">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<div id="toast-area"></div>
+
+<div id="welcome-msg">
+  <div class="welcome-card">
+    <div class="icon-badge" style="background:var(--gradient-brand); width:56px; height:56px;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 2 3 7v6c0 5 4 8.5 9 9 5-.5 9-4 9-9V7l-9-5Z"/></svg>
+    </div>
+    <h3>¡Bienvenido a Hanoi Challenge!</h3>
+    <p>Explora el juego, revisa tus estadísticas y pon a prueba tu lógica.</p>
+    <button class="btn btn-primary" id="welcomeClose">Comenzar</button>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   UTILIDADES GENERALES
+========================================================= */
+const RAINBOW = ['#ef4444','#f97316','#eab308','#22c55e','#3b82f6','#6366f1','#a855f7'];
+
+function showToast(title, message, type = 'info'){
+  const area = document.getElementById('toast-area');
+  const icon = type === 'success' ? '✅' : type === 'error' ? '⚠️' : 'ℹ️';
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.innerHTML = `<span class="toast-icon">${icon}</span><div class="toast-text"><b>${title}</b><span>${message}</span></div>`;
+  area.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('show'));
+  setTimeout(() => {
+    el.classList.remove('show');
+    setTimeout(() => el.remove(), 400);
+  }, 3800);
+}
+
+/* =========================================================
+   NAV: scroll shadow, mobile menu, smooth scroll
+========================================================= */
+const header = document.getElementById('siteHeader');
+window.addEventListener('scroll', () => {
+  header.classList.toggle('scrolled', window.scrollY > 10);
+  document.getElementById('backToTop').classList.toggle('show', window.scrollY > 500);
+});
+
+const burgerBtn = document.getElementById('burgerBtn');
+const mobilePanel = document.getElementById('mobilePanel');
+burgerBtn.addEventListener('click', () => {
+  burgerBtn.classList.toggle('active');
+  mobilePanel.classList.toggle('open');
+});
+mobilePanel.querySelectorAll('a').forEach(a => {
+  a.addEventListener('click', () => {
+    burgerBtn.classList.remove('active');
+    mobilePanel.classList.remove('open');
+  });
+});
+
+document.getElementById('backToTop').addEventListener('click', () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+/* =========================================================
+   REVEAL ON SCROLL
+========================================================= */
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting){
+      entry.target.classList.add('is-visible');
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.15 });
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+/* =========================================================
+   HERO TOWERS (decorativo)
+========================================================= */
+function buildDecorativeTower(container, discCount, activeTowerIndex){
+  container.innerHTML = '';
+  for(let t = 0; t < 3; t++){
+    const base = document.createElement('div');
+    base.className = 'tower-base';
+    base.innerHTML = '<div class="tower-rod"></div><div class="tower-plate"></div>';
+    if (t === activeTowerIndex){
+      const widths = [];
+      for(let i = discCount; i >= 1; i--) widths.push(i);
+      widths.forEach((size, idx) => {
+        const disc = document.createElement('div');
+        disc.className = 'disc';
+        const widthPct = 30 + size * 9;
+        disc.style.width = widthPct + '%';
+        disc.style.background = RAINBOW[(size - 1) % RAINBOW.length];
+        disc.style.animationDelay = (idx * 0.15) + 's';
+        base.appendChild(disc);
+      });
+    }
+    container.appendChild(base);
+  }
+}
+buildDecorativeTower(document.getElementById('heroTowers'), 4, 0);
+
+/* Mini stack en sección "Qué son" */
+const miniStack = document.getElementById('miniStack');
+[5,4,3,2,1].forEach((size, idx) => {
+  const d = document.createElement('div');
+  d.className = 'mini-disc';
+  d.style.width = (40 + size * 11) + '%';
+  d.style.marginLeft = 'auto'; d.style.marginRight = 'auto';
+  d.style.background = RAINBOW[(size - 1) % RAINBOW.length];
+  miniStack.appendChild(d);
+});
+
+/* =========================================================
+   DASHBOARD: contadores animados + gráfica CSS
+========================================================= */
+const counterObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting){
+      animateCount(entry.target);
+      counterObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.4 });
+
+function animateCount(el){
+  const target = parseInt(el.dataset.count, 10);
+  const suffix = el.dataset.suffix || '';
+  const duration = 1400;
+  const start = performance.now();
+  function step(now){
+    const progress = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = Math.round(target * eased).toLocaleString('es-CO') + suffix;
+    if (progress < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+document.querySelectorAll('[data-count]').forEach(el => counterObserver.observe(el));
+
+/* Gráfica de barras (solo HTML/CSS) */
+const chartData = [
+  { label:'3 discos', value:82, color:'var(--red)' },
+  { label:'4 discos', value:96, color:'var(--orange)' },
+  { label:'5 discos', value:64, color:'var(--yellow)' },
+  { label:'6 discos', value:47, color:'var(--green)' },
+  { label:'7 discos', value:22, color:'var(--indigo)' },
+];
+const barsChart = document.getElementById('barsChart');
+const chartLegend = document.getElementById('chartLegend');
+const maxVal = Math.max(...chartData.map(d => d.value));
+
+chartData.forEach(d => {
+  const col = document.createElement('div');
+  col.className = 'bar-col';
+  col.innerHTML = `<div class="bar-fill" style="height:0%; background:${d.color};" data-h="${(d.value/maxVal*100)}"></div><span>${d.label}</span>`;
+  barsChart.appendChild(col);
+
+  const row = document.createElement('div');
+  row.className = 'legend-row';
+  row.innerHTML = `<span class="legend-dot" style="background:${d.color};"></span>${d.label} <b>${d.value} partidas</b>`;
+  chartLegend.appendChild(row);
+});
+
+const chartObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting){
+      entry.target.querySelectorAll('.bar-fill').forEach(fill => {
+        fill.style.height = fill.dataset.h + '%';
+      });
+      chartObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.3 });
+chartObserver.observe(document.querySelector('.chart-panel'));
+
+/* Fluctuación dinámica leve de estadísticas (simulada) */
+setInterval(() => {
+  const valueEls = document.querySelectorAll('[data-count]');
+  const randomEl = valueEls[Math.floor(Math.random() * valueEls.length)];
+  if (!randomEl) return;
+  let current = parseInt(randomEl.dataset.count, 10);
+  current += Math.floor(Math.random() * 3) + 1;
+  randomEl.dataset.count = current;
+  randomEl.textContent = current.toLocaleString('es-CO') + (randomEl.dataset.suffix || '');
+}, 6000);
+
+/* =========================================================
+   HISTORIAL: tabla simulada
+========================================================= */
+const historyData = [
+  { player:'Camila R.', discs:4, moves:15, time:'00:42', win:true },
+  { player:'Julián P.', discs:5, moves:33, time:'01:18', win:true },
+  { player:'Andrea M.', discs:6, moves:70, time:'02:05', win:false },
+  { player:'Santiago G.', discs:3, moves:7, time:'00:19', win:true },
+  { player:'Valentina C.', discs:7, moves:150, time:'04:47', win:true },
+  { player:'Kevin O.', discs:5, moves:41, time:'01:36', win:false },
+];
+const historyBody = document.getElementById('historyBody');
+historyData.forEach(row => {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td>${row.player}</td>
+    <td>${row.discs}</td>
+    <td>${row.moves}</td>
+    <td>${row.time}</td>
+    <td><span class="result-badge ${row.win ? 'result-win' : 'result-lose'}">${row.win ? 'Completado' : 'Incompleto'}</span></td>
+  `;
+  historyBody.appendChild(tr);
+});
+
+/* =========================================================
+   AYUDA: FAQ acordeón
+========================================================= */
+const faqData = [
+  { q:'¿Puedo jugar sin crear una cuenta?', a:'Sí, la simulación del juego está disponible sin necesidad de iniciar sesión.' },
+  { q:'¿Qué pasa si supero el número mínimo de movimientos?', a:'La partida se completa igual, pero tu resultado se compara contra el mínimo posible.' },
+  { q:'¿Puedo cambiar el número de discos durante la partida?', a:'No, primero debes reiniciar para elegir una nueva cantidad de discos.' },
+  { q:'¿Qué hace el botón "Mostrar solución"?', a:'Ejecuta automáticamente la secuencia óptima de movimientos para que la observes paso a paso.' },
+];
+const faqList = document.getElementById('faqList');
+faqData.forEach(item => {
+  const div = document.createElement('div');
+  div.className = 'faq-item';
+  div.innerHTML = `
+    <button class="faq-q">${item.q}<span class="plus">+</span></button>
+    <div class="faq-a"><p>${item.a}</p></div>
+  `;
+  faqList.appendChild(div);
+});
+faqList.addEventListener('click', (e) => {
+  const btn = e.target.closest('.faq-q');
+  if (!btn) return;
+  const item = btn.parentElement;
+  const answer = item.querySelector('.faq-a');
+  const isOpen = item.classList.contains('open');
+  faqList.querySelectorAll('.faq-item').forEach(i => {
+    i.classList.remove('open');
+    i.querySelector('.faq-a').style.maxHeight = null;
+  });
+  if (!isOpen){
+    item.classList.add('open');
+    answer.style.maxHeight = answer.scrollHeight + 'px';
+  }
+});
+
+/* =========================================================
+   VALIDACION: LOGIN
+========================================================= */
+const loginForm = document.getElementById('loginForm');
+loginForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  let valid = true;
+  const user = document.getElementById('loginUser');
+  const pass = document.getElementById('loginPass');
+  document.getElementById('err-loginUser').textContent = '';
+  document.getElementById('err-loginPass').textContent = '';
+
+  if (user.value.trim().length < 3){
+    document.getElementById('err-loginUser').textContent = 'Ingresa un usuario válido (mín. 3 caracteres).';
+    valid = false;
+  }
+  if (pass.value.length < 6){
+    document.getElementById('err-loginPass').textContent = 'La contraseña debe tener al menos 6 caracteres.';
+    valid = false;
+  }
+  if (!valid){
+    showToast('Revisa el formulario', 'Corrige los campos marcados en rojo.', 'error');
+    return;
+  }
+  showToast('Sesión iniciada', `Bienvenido, ${user.value.trim()}.`, 'success');
+  loginForm.reset();
+});
+
+/* =========================================================
+   VALIDACION: CONTACTO
+========================================================= */
+const contactForm = document.getElementById('contactForm');
+contactForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  let valid = true;
+  const name = document.getElementById('contactName');
+  const email = document.getElementById('contactEmail');
+  const msg = document.getElementById('contactMsg');
+  document.getElementById('err-contactName').textContent = '';
+  document.getElementById('err-contactEmail').textContent = '';
+  document.getElementById('err-contactMsg').textContent = '';
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  if (name.value.trim().length < 2){
+    document.getElementById('err-contactName').textContent = 'Ingresa tu nombre completo.';
+    valid = false;
+  }
+  if (!emailRegex.test(email.value.trim())){
+    document.getElementById('err-contactEmail').textContent = 'Ingresa un correo válido.';
+    valid = false;
+  }
+  if (msg.value.trim().length < 10){
+    document.getElementById('err-contactMsg').textContent = 'Tu mensaje debe tener al menos 10 caracteres.';
+    valid = false;
+  }
+  if (!valid){
+    showToast('Revisa el formulario', 'Hay campos que necesitan tu atención.', 'error');
+    return;
+  }
+  showToast('Mensaje enviado', 'Te responderemos muy pronto.', 'success');
+  contactForm.reset();
+});
+
+/* =========================================================
+   SIMULACION DEL JUEGO — LOGICA REAL DE TORRES DE HANOI
+========================================================= */
+const gameStage = document.getElementById('gameStage');
+const discSelect = document.getElementById('discSelect');
+const moveCountEl = document.getElementById('moveCount');
+const minMovesEl = document.getElementById('minMoves');
+const timerDisplay = document.getElementById('timerDisplay');
+const btnStart = document.getElementById('btnStart');
+const btnReset = document.getElementById('btnReset');
+const btnSolve = document.getElementById('btnSolve');
+
+let towers = [[], [], []];
+let discTotal = 4;
+let selectedTower = null;
+let moveCount = 0;
+let timerSeconds = 0;
+let timerInterval = null;
+let gameStarted = false;
+let solving = false;
+
+function formatTime(totalSeconds){
+  const m = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+  const s = String(totalSeconds % 60).padStart(2, '0');
+  return `${m}:${s}`;
+}
+
+function buildTowers(){
+  discTotal = parseInt(discSelect.value, 10);
+  towers = [[], [], []];
+  for (let size = discTotal; size >= 1; size--) towers[0].push(size);
+  moveCount = 0;
+  timerSeconds = 0;
+  gameStarted = false;
+  selectedTower = null;
+  clearInterval(timerInterval);
+  timerDisplay.textContent = '00:00';
+  moveCountEl.textContent = '0';
+  minMovesEl.textContent = Math.pow(2, discTotal) - 1;
+  renderTowers();
+}
+
+function renderTowers(){
+  gameStage.innerHTML = '';
+  const labels = ['Torre A', 'Torre B', 'Torre C'];
+  towers.forEach((stack, tIdx) => {
+    const towerEl = document.createElement('div');
+    towerEl.className = 'game-tower' + (selectedTower === tIdx ? ' selected' : '');
+    towerEl.dataset.index = tIdx;
+    towerEl.innerHTML = `<div class="rod"></div><div class="plate"></div><span class="label">${labels[tIdx]}</span>`;
+
+    stack.forEach((size, i) => {
+      const disc = document.createElement('div');
+      const isTop = i === stack.length - 1;
+      disc.className = 'game-disc' + (isTop && selectedTower === tIdx ? ' picked' : '');
+      disc.style.width = (28 + size * 9) + '%';
+      disc.style.background = RAINBOW[(size - 1) % RAINBOW.length];
+      towerEl.appendChild(disc);
+    });
+
+    towerEl.addEventListener('click', () => handleTowerClick(tIdx));
+    gameStage.appendChild(towerEl);
+  });
+}
+
+function handleTowerClick(index){
+  if (!gameStarted || solving) return;
+
+  if (selectedTower === null){
+    if (towers[index].length === 0){
+      showToast('Torre vacía', 'Elige una torre que tenga al menos un disco.', 'error');
+      return;
+    }
+    selectedTower = index;
+    renderTowers();
+    return;
+  }
+
+  if (selectedTower === index){
+    selectedTower = null;
+    renderTowers();
+    return;
+  }
+
+  const originStack = towers[selectedTower];
+  const destStack = towers[index];
+  const movingDisc = originStack[originStack.length - 1];
+  const topDest = destStack[destStack.length - 1];
+
+  if (topDest !== undefined && movingDisc > topDest){
+    showToast('Movimiento inválido', 'No puedes colocar un disco grande sobre uno más pequeño.', 'error');
+    selectedTower = null;
+    renderTowers();
+    return;
+  }
+
+  destStack.push(originStack.pop());
+  selectedTower = null;
+  moveCount++;
+  moveCountEl.textContent = moveCount;
+  renderTowers();
+  checkWin();
+}
+
+function checkWin(){
+  if (towers[2].length === discTotal){
+    clearInterval(timerInterval);
+    gameStarted = false;
+    showToast('¡Reto completado!', `Lo lograste en ${moveCount} movimientos y ${formatTime(timerSeconds)}.`, 'success');
+  }
+}
+
+btnStart.addEventListener('click', () => {
+  if (gameStarted) return;
+  gameStarted = true;
+  discSelect.disabled = true;
+  timerInterval = setInterval(() => {
+    timerSeconds++;
+    timerDisplay.textContent = formatTime(timerSeconds);
+  }, 1000);
+  showToast('¡Desafío iniciado!', 'Haz clic en una torre para tomar el disco superior.', 'success');
+});
+
+btnReset.addEventListener('click', () => {
+  solving = false;
+  discSelect.disabled = false;
+  buildTowers();
+  showToast('Simulación reiniciada', 'Elige el número de discos y comienza de nuevo.', 'info');
+});
+
+discSelect.addEventListener('change', buildTowers);
+
+/* Generador de la solución óptima (algoritmo clásico recursivo) */
+function generateSolution(n, from, to, aux, moves){
+  if (n === 0) return;
+  generateSolution(n - 1, from, aux, to, moves);
+  moves.push([from, to]);
+  generateSolution(n - 1, aux, to, from, moves);
+}
+
+btnSolve.addEventListener('click', () => {
+  if (solving) return;
+  if (!gameStarted){
+    showToast('Inicia primero', 'Presiona "Iniciar" antes de mostrar la solución.', 'error');
+    return;
+  }
+  solving = true;
+  discSelect.disabled = true;
+  buildTowers();
+  gameStarted = true;
+  timerInterval = setInterval(() => {
+    timerSeconds++;
+    timerDisplay.textContent = formatTime(timerSeconds);
+  }, 1000);
+
+  const moves = [];
+  generateSolution(discTotal, 0, 2, 1, moves);
+
+  let i = 0;
+  showToast('Reproduciendo solución', `Se ejecutarán ${moves.length} movimientos automáticamente.`, 'info');
+
+  function playNext(){
+    if (i >= moves.length){
+      solving = false;
+      return;
+    }
+    const [from, to] = moves[i];
+    towers[to].push(towers[from].pop());
+    moveCount++;
+    moveCountEl.textContent = moveCount;
+    renderTowers();
+    i++;
+    if (i >= moves.length){
+      checkWin();
+      solving = false;
+      return;
+    }
+    setTimeout(playNext, 550);
+  }
+  setTimeout(playNext, 550);
+});
+
+buildTowers();
+
+/* =========================================================
+   MENSAJE DE BIENVENIDA
+========================================================= */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('welcome-msg').classList.add('show');
+  }, 600);
+});
+document.getElementById('welcomeClose').addEventListener('click', () => {
+  document.getElementById('welcome-msg').classList.remove('show');
+});
+</script>
+</body>
+</html>
